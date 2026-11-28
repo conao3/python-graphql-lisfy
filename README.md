@@ -1,4 +1,12 @@
-# graphql-lisfy
+<p align="center"><img src="docs/assets/banner.png" alt="graphql-lisfy: Parse GraphQL into Lisp-style S-expressions for easy analysis in Python" width="880"></p>
+
+<p align="center"><strong>Parse GraphQL into Lisp-style S-expressions for easy analysis in Python</strong></p>
+
+<p align="center"><a href="LICENSE"><img src="https://img.shields.io/github/license/conao3/python-graphql-lisfy" alt="License"></a> <a href="https://github.com/conao3/python-graphql-lisfy/stargazers"><img src="https://img.shields.io/github/stars/conao3/python-graphql-lisfy?style=flat" alt="GitHub stars"></a></p>
+
+<p align="center"><a href="#installation">Installation</a> | <a href="#usage">Usage</a> | <a href="#features">Features</a> | <a href="#license">License</a></p>
+
+<h1>graphql-lisfy</h1>
 
 A Python library for parsing GraphQL syntax and converting it to S-expression (Lisp-style) representations.
 
