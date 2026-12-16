@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from typing import Literal, Optional
 import typing
+from typing import Literal
 
 import more_itertools
 
@@ -24,20 +24,20 @@ def ensure_char(
     token = ''.join(more_itertools.take(len(ensure), input_stream))
 
     if token != ensure:
-        raise types.ReaderError(f'Expected {ensure}, but got: {peek}')
+        raise types.ReaderError(f'Expected {ensure!r}, got {token!r}')
 
 
 def peek_char(
     peek_type: None | Literal[True] | str,
     input_stream: more_itertools.peekable[str],
     eof_error_p: bool = True,
-    eof_value: Optional[str] = None,
+    eof_value: str | None = None,
     recursive_p: bool = False,
 ) -> str:
     """
     PEEK_TYPE:
         None: peek one char and return it
-        True: skip whitespace and peek one char and return it
+        True: skip GraphQL ignored characters and peek one char
         str: skip until PEEK_TYPE and peek one char and return it
 
     EOF_ERROR_P:
@@ -53,8 +53,12 @@ def peek_char(
         if peek_type is None:
             break
 
-        elif peek_type == True:
-            if not peek.isspace():
+        elif peek_type is True:
+            if peek == '#':
+                while input_stream.peek(None) not in (None, '\r', '\n'):
+                    next(input_stream)
+                continue
+            if not (peek.isspace() or peek in ',\ufeff'):
                 break
 
         elif isinstance(peek_type, str):  # pyright: ignore [reportUnnecessaryIsInstance]

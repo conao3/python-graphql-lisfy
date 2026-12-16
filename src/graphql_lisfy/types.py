@@ -1,11 +1,8 @@
 from __future__ import annotations
 
 import enum
-from typing import Any, Optional
-
 
 import pydantic
-
 
 ## Exceptions
 
@@ -28,8 +25,7 @@ class OperationTypeEnum(enum.Enum):
 ## Values
 
 class Value(pydantic.BaseModel):
-    def lisfy(self, minify: bool=False) -> str:
-        # raise NotImplementedError
+    def lisfy(self, minify: bool = False) -> str:
         return str(self)
 
 
@@ -62,11 +58,15 @@ class Enum(Atom):
 
 
 class List(Atom):
-    value: list[Atom]
+    value: list[pydantic.SerializeAsAny[Atom]]
 
 
 class Object(Atom):
-    value: dict[str, Atom]
+    value: dict[str, pydantic.SerializeAsAny[Atom]]
+
+
+class VariableReference(Atom):
+    name: str
 
 
 class Type_(Value):
@@ -75,11 +75,26 @@ class Type_(Value):
     is_non_null: bool = False
 
 
+class ListType(Type_):
+    """A list type whose element type cannot be represented by a plain name."""
+
+    is_list: bool = True
+    of_type: pydantic.SerializeAsAny[Type_]
+
+
+ArgumentValue = pydantic.SerializeAsAny[Atom] | str
+
+
+class Directive(Value):
+    name: str | None = None
+    arguments: dict[str, ArgumentValue] | None = None
+
+
 class VariableDefinition(Value):
     name: str
-    type_: Type_
-    default: Optional[Value] = None
-    directives: list[Directive] = []
+    type_: pydantic.SerializeAsAny[Type_]
+    default: pydantic.SerializeAsAny[Value] | None = None
+    directives: list[Directive] = pydantic.Field(default_factory=list)
 
 
 class VariableType(Value):
@@ -88,19 +103,16 @@ class VariableType(Value):
     is_non_null: bool = False
 
 
-class Directive(Value):
-    pass
-
-
 class Selection(Value):
     pass
 
 
 class Field(Selection):
-    alias: Optional[str]
+    alias: str | None
     name: str
-    arguments: Optional[dict[str, str]]
-    directives: Optional[list[Directive]]
+    arguments: dict[str, ArgumentValue] | None
+    directives: list[Directive] | None
+    selection_set: list[pydantic.SerializeAsAny[Selection]] = pydantic.Field(default_factory=list)
 
 
 class Definition(Value):
@@ -113,11 +125,11 @@ class ExecutableDefinition(Definition):
 
 class OperationDefinition(ExecutableDefinition):
     type_: OperationTypeEnum
-    name: Optional[str] = None
-    variable_definitions: list[VariableDefinition] = []
-    directives: list[Directive] = []
-    selection_set: list[Selection]
+    name: str | None = None
+    variable_definitions: list[VariableDefinition] = pydantic.Field(default_factory=list)
+    directives: list[Directive] = pydantic.Field(default_factory=list)
+    selection_set: list[pydantic.SerializeAsAny[Selection]]
 
 
 class Document(Value):
-    value: list[Definition]
+    value: list[pydantic.SerializeAsAny[Definition]]

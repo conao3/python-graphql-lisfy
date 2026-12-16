@@ -1,11 +1,9 @@
 from __future__ import annotations
 
 import typing
-from typing import Iterable
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 
 import more_itertools
-
 
 T = typing.TypeVar('T')
 
