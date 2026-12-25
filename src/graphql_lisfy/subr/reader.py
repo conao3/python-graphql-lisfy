@@ -7,6 +7,8 @@ import more_itertools
 
 from .. import types
 
+_IGNORED = frozenset('\t\n\r ,\ufeff')
+
 
 def ensure_char(
     ensure: str,
@@ -58,7 +60,7 @@ def peek_char(
                 while input_stream.peek(None) not in (None, '\r', '\n'):
                     next(input_stream)
                 continue
-            if not (peek.isspace() or peek in ',\ufeff'):
+            if peek not in _IGNORED:
                 break
 
         elif isinstance(peek_type, str):  # pyright: ignore [reportUnnecessaryIsInstance]

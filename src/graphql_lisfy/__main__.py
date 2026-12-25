@@ -16,6 +16,8 @@ def main() -> None:
             print(parse_type(text).lisfy())
         except ReaderError as exc:
             print(f'Error: {exc}', file=sys.stderr)
+        except RecursionError:
+            print('Error: Type is nested too deeply to display', file=sys.stderr)
 
 
 if __name__ == '__main__':

@@ -135,6 +135,8 @@ def _read_string(stream: more_itertools.peekable[str]) -> types.String:
 
     chars = ['"']
     for char in stream:
+        if char in '\r\n':
+            raise types.ReaderError('Unterminated string literal')
         chars.append(char)
         if char == '\\':
             escaped = next(stream, None)
@@ -143,7 +145,7 @@ def _read_string(stream: more_itertools.peekable[str]) -> types.String:
             chars.append(escaped)
         elif char == '"':
             try:
-                value = json.loads(''.join(chars))
+                value = json.loads(''.join(chars), strict=False)
                 value.encode('utf-8')  # Reject unpaired surrogate escapes.
             except (json.JSONDecodeError, UnicodeEncodeError) as exc:
                 raise types.ReaderError(f'Invalid string literal: {exc}') from exc

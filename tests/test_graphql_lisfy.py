@@ -47,6 +47,16 @@ class TypeTests(unittest.TestCase):
             types.Type_(type_='ID', is_list=True, is_non_null=True),
         )
 
+    def test_unicode_and_control_whitespace_is_not_ignored(self):
+        for char in '\v\f\x1c\x85\xa0\u2003\u2028\u3000':
+            for parse, source in (
+                (parse_type, f'[ID{char}]'),
+                (parse_value, f'[1{char}2]'),
+                (parse_document, f'{{ first{char}second }}'),
+            ):
+                with self.subTest(source=source), self.assertRaises(ReaderError):
+                    parse(source)
+
     def test_invalid_or_incomplete_types_fail(self):
         for source in ('', '[]', '[Int', 'String!!', 'ID other', '1Name', '[Int!'):
             with self.subTest(source=source), self.assertRaises(ReaderError):
@@ -90,6 +100,14 @@ class ValueTests(unittest.TestCase):
             types.String(value='a#b,"c" \\ \n 😀'),
         )
         for source in ('"unclosed', '"bad\nline"', r'"\q"', r'"\uD800"'):
+            with self.subTest(source=source), self.assertRaises(ReaderError):
+                parse_value(source)
+
+    def test_quoted_strings_accept_raw_characters_except_line_terminators(self):
+        for char in '\t\x07\f\x7f\xa0\u2028':
+            with self.subTest(char=char):
+                self.assertEqual(parse_value(f'"a{char}b"'), types.String(value=f'a{char}b'))
+        for source in ('"a\nb"', '"a\rb"', '"a\\\tb"', '"a\\\nb"'):
             with self.subTest(source=source), self.assertRaises(ReaderError):
                 parse_value(source)
 
@@ -205,6 +223,18 @@ class EntryPointTests(unittest.TestCase):
         self.assertIn("type_='String' is_list=False is_non_null=True", result.stdout)
         self.assertIn('Error: Unexpected trailing character:', result.stderr)
         self.assertNotIn('Traceback', result.stderr)
+
+    def test_module_repl_keeps_running_after_deeply_nested_type(self):
+        nested = '[' * 450 + 'ID' + ']' * 450
+        self.assertEqual(parse_type(nested).type_, 'ID')
+        result = subprocess.run(
+            [sys.executable, '-m', 'graphql_lisfy'],
+            input=f'{nested}\nString!\n',
+            capture_output=True, text=True, check=False, timeout=10,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr[-200:])
+        self.assertIn('Error: Type is nested too deeply to display', result.stderr)
+        self.assertIn("type_='String' is_list=False is_non_null=True", result.stdout)
 
 
 if __name__ == '__main__':
