@@ -1,0 +1,117 @@
+graphql-lisfy = graphql_lisfy.__main__:main (also python -m graphql_lisfy)
+Package exports and public module declarations, excluding imported dependencies.
+
+src/graphql_lisfy/__init__.py
+from .reader import parse_document, parse_type, parse_value
+from .types import ReaderError
+__all__ = ['ReaderError', 'parse_document', 'parse_type', 'parse_value']
+
+src/graphql_lisfy/__main__.py
+def main() -> None
+
+src/graphql_lisfy/reader.py
+PUNCTUATOR = '!$&()...:=@[]{|}'
+LETTER = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
+DIGIT = '0123456789'
+@overload
+def read_name(input_stream: more_itertools.peekable[str], error_p: Literal[True]=True) -> str
+@overload
+def read_name(input_stream: more_itertools.peekable[str], error_p: Literal[False]) -> str | None
+def read_name(input_stream: more_itertools.peekable[str], error_p: bool=True) -> str | None
+def read_type(input_stream: more_itertools.peekable[str]) -> types.Type_
+def read_atom(input_stream: more_itertools.peekable[str]) -> types.Atom
+def read_operation_definition(input_stream: more_itertools.peekable[str]) -> types.OperationDefinition
+def read_definition(input_stream: more_itertools.peekable[str]) -> types.Definition | None
+def read_document(input_stream: more_itertools.peekable[str]) -> types.Document
+def read(input_stream: more_itertools.peekable[str]) -> types.Type_
+def parse_type(text: str) -> types.Type_
+def parse_value(text: str) -> types.Atom
+def parse_document(text: str) -> types.Document
+
+src/graphql_lisfy/rep.py
+def read(x: str) -> types.Type_
+def eval(x: types.Value | None) -> types.Value | None
+def print(x: types.Value | None) -> str | None
+def rep(x: str) -> str | None
+
+src/graphql_lisfy/subr/__init__.py
+from . import itertools as itertools
+from . import reader as reader
+from . import subr as subr
+
+src/graphql_lisfy/subr/itertools.py
+T = typing.TypeVar('T')
+def takewhile_inclusive(pred: Callable[[T], bool], peekable: more_itertools.peekable[T]) -> Iterable[T]
+
+src/graphql_lisfy/subr/reader.py
+def ensure_char(ensure: str, input_stream: more_itertools.peekable[str], eof_error_p: bool=True, recursive_p: bool=False) -> None
+def peek_char(peek_type: None | Literal[True] | str, input_stream: more_itertools.peekable[str], eof_error_p: bool=True, eof_value: str | None=None, recursive_p: bool=False) -> str
+
+src/graphql_lisfy/subr/subr.py
+T = typing.TypeVar('T')
+def trap(fn: Callable[[], T]) -> tuple[T, None] | tuple[None, Exception]
+
+src/graphql_lisfy/types.py
+class LisfyError(Exception)
+class ReaderError(LisfyError)
+class OperationTypeEnum(enum.Enum)
+    QUERY = enum.auto()
+    MUTATION = enum.auto()
+    SUBSCRIPTION = enum.auto()
+class Value(pydantic.BaseModel)
+    def lisfy(self, minify: bool=False) -> str:
+class Atom(Value)
+class Int(Atom)
+    value: int
+class Float(Atom)
+    value: float
+class String(Atom)
+    value: str
+class Boolean(Atom)
+    value: bool
+class Null(Atom)
+class Enum(Atom)
+    value: str
+class List(Atom)
+    value: list[pydantic.SerializeAsAny[Atom]]
+class Object(Atom)
+    value: dict[str, pydantic.SerializeAsAny[Atom]]
+class VariableReference(Atom)
+    name: str
+class Type_(Value)
+    type_: str
+    is_list: bool = False
+    is_non_null: bool = False
+class ListType(Type_)
+    is_list: bool = True
+    of_type: pydantic.SerializeAsAny[Type_]
+ArgumentValue = pydantic.SerializeAsAny[Atom] | str
+class Directive(Value)
+    name: str | None = None
+    arguments: dict[str, ArgumentValue] | None = None
+class VariableDefinition(Value)
+    name: str
+    type_: pydantic.SerializeAsAny[Type_]
+    default: pydantic.SerializeAsAny[Value] | None = None
+    directives: list[Directive] = pydantic.Field(default_factory=list)
+class VariableType(Value)
+    type_: str
+    is_list: bool = False
+    is_non_null: bool = False
+class Selection(Value)
+class Field(Selection)
+    alias: str | None
+    name: str
+    arguments: dict[str, ArgumentValue] | None
+    directives: list[Directive] | None
+    selection_set: list[pydantic.SerializeAsAny[Selection]] = pydantic.Field(default_factory=list)
+class Definition(Value)
+class ExecutableDefinition(Definition)
+class OperationDefinition(ExecutableDefinition)
+    type_: OperationTypeEnum
+    name: str | None = None
+    variable_definitions: list[VariableDefinition] = pydantic.Field(default_factory=list)
+    directives: list[Directive] = pydantic.Field(default_factory=list)
+    selection_set: list[pydantic.SerializeAsAny[Selection]]
+class Document(Value)
+    value: list[pydantic.SerializeAsAny[Definition]]

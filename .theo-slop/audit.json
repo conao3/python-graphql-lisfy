@@ -1,0 +1,54 @@
+{
+  "scope": "All 9 Python source files and tests/test_graphql_lisfy.py (20 tests). Source locations are relative to src/graphql_lisfy/. Findings require independent review before edits.",
+  "negative_checks": "No unfailable tests, comments that merely restate code, or fixed sleeps found. Both subprocess timeouts bound real REPL checks. The two REPL tests cover different error paths.",
+  "findings": [
+    {
+      "id": "F1",
+      "category": "bug",
+      "location": "reader.py:104-127 and subr/reader.py:59-62",
+      "evidence": "An isolated surrogate is outside the GraphQL source character set. With Python string literals, parse_value('\"\"\"\\ud800\"\"\"') returns a String containing the surrogate and parse_value('ID#\\ud800') returns an Enum. The quoted form raises ReaderError at reader.py:148-151. Check all three paths for consistent rejection."
+    },
+    {
+      "id": "F2",
+      "category": "wrapper",
+      "location": "reader.py:295-297",
+      "evidence": "read forwards unchanged to read_type. rep.read uses this prefix reader. Preserve prefix semantics and check external imports before considering an alias."
+    },
+    {
+      "id": "F3",
+      "category": "wrapper",
+      "location": "rep.py:11-12,22-23",
+      "evidence": "eval returns its input unchanged inside rep. The public helper has an explicit None test at tests/test_graphql_lisfy.py:26. Only the internal call is redundant for ordinary use."
+    },
+    {
+      "id": "F4",
+      "category": "unused option",
+      "location": "subr/reader.py:17-19,37",
+      "evidence": "ensure_char forwards recursive_p to peek_char, which never reads it. Check keyword and positional compatibility."
+    },
+    {
+      "id": "F5",
+      "category": "unused option",
+      "location": "types.py:28-29",
+      "evidence": "Value.lisfy ignores minify and always returns str(self). The README documents model text. No distinct minification contract is established."
+    },
+    {
+      "id": "F6",
+      "category": "duplicate model",
+      "location": "types.py:72-75,100-103",
+      "evidence": "VariableType repeats all Type_ fields and defaults. VariableDefinition uses Type_ at line 95. No internal VariableType consumers. Distinct class identity may matter externally."
+    },
+    {
+      "id": "F7",
+      "category": "unused declaration",
+      "location": "reader.py:12",
+      "evidence": "PUNCTUATOR has no consumers in source or tests. Parser branches match literals directly."
+    },
+    {
+      "id": "F8",
+      "category": "unused helper",
+      "location": "subr/subr.py:5-9",
+      "evidence": "trap has no callers in source or tests. The submodule is re-exported from subr/__init__.py, so external use remains possible."
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "base": "2796f09e0cd5497e4edf7b63aa7fd41eca7cb998",
+  "environment": "Codex Cloud, Linux, CPython 3.12.14, Poetry 2.5.3, activated project venv",
+  "dependencies": {
+    "annotated-types": "0.8.0",
+    "more-itertools": "11.2.1",
+    "pydantic": "2.14.4",
+    "pydantic-core": "2.50.5",
+    "typing-extensions": "4.16.0",
+    "typing-inspection": "0.4.5"
+  },
+  "command": "python -m unittest discover -s tests -v",
+  "wall_ns": [
+    510418090,
+    477472118,
+    541546779,
+    543256435,
+    479352385,
+    451493286,
+    413459559,
+    551892767,
+    618669397,
+    613421199
+  ],
+  "median_ns": 525982434.5,
+  "ci_command": "poetry run python -m unittest discover -s tests -v",
+  "ci_wall_ns": [
+    1249715428,
+    957219518,
+    1126892540,
+    858230719,
+    1029033441,
+    846708588,
+    820138981,
+    792453910,
+    1027484765,
+    971742585
+  ],
+  "order": "10 pairs, CI then direct, perf_counter_ns around subprocess.run including startup and captured output",
+  "tests_per_run": 20,
+  "exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "ci_exit_codes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "flaky_tests_observed": [],
+  "paired_savings_median_ns": 407747395.0
+}
