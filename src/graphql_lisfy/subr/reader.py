@@ -58,7 +58,9 @@ def peek_char(
         elif peek_type is True:
             if peek == '#':
                 while input_stream.peek(None) not in (None, '\r', '\n'):
-                    next(input_stream)
+                    char = next(input_stream)
+                    if '\ud800' <= char <= '\udfff':
+                        raise types.ReaderError(f'Invalid source character: {char!r}')
                 continue
             if peek not in _IGNORED:
                 break

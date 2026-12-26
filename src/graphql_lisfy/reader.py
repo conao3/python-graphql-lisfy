@@ -115,7 +115,13 @@ def _read_block_string(stream: more_itertools.peekable[str]) -> types.String:
     else:
         raise types.ReaderError('Unterminated block string')
 
-    lines = ''.join(chars).replace('\r\n', '\n').replace('\r', '\n').split('\n')
+    raw = ''.join(chars)
+    try:
+        raw.encode('utf-8')  # Reject surrogates, which are not source characters.
+    except UnicodeEncodeError as exc:
+        raise types.ReaderError(f'Invalid block string: {exc}') from exc
+
+    lines = raw.replace('\r\n', '\n').replace('\r', '\n').split('\n')
     nonblank = [i for i, line in enumerate(lines) if line.strip(' \t')]
     if not nonblank:
         return types.String(value='')

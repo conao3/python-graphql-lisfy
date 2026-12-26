@@ -119,6 +119,28 @@ class ValueTests(unittest.TestCase):
         with self.assertRaisesRegex(ReaderError, 'Unterminated block string'):
             parse_value('"""first')
 
+    def test_raw_surrogates_are_rejected_in_block_strings_and_comments(self):
+        for char in '\ud800\udbff\udc00\udfff':
+            for parse, source in (
+                (parse_value, f'"{char}"'),
+                (parse_value, f'"""{char}"""'),
+                (parse_value, f'ID#{char}'),
+                (parse_type, f'#{char}\rID'),
+                (parse_document, f'{{a#{char}\nb}}'),
+                (parse_document, f'{{a(b: """{char}""")}}'),
+            ):
+                with self.subTest(source=source), self.assertRaises(ReaderError):
+                    parse(source)
+
+    def test_surrogate_check_keeps_valid_and_unconsumed_text(self):
+        self.assertEqual(
+            parse_value('"""\ud7ff\ue000\U0001f600 \\ud800""" # \ud7ff\ue000\U0001f600'),
+            types.String(value='\ud7ff\ue000\U0001f600 \\ud800'),
+        )
+        stream = more_itertools.peekable('ID other #\ud800')
+        self.assertEqual(read_name(stream), 'ID')
+        self.assertEqual(''.join(stream), ' other #\ud800')
+
     def test_nested_values_keep_their_payloads_in_model_dump(self):
         result = parse_value('{outer: [# list\n {kind: notebook}, false, null], blank: []}')
         self.assertEqual(
